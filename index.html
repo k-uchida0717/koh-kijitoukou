@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KOH投稿">
+<title>KOH 投稿アシスタント</title>
+<style>
+:root{
+  --bg:#080e1a;--s1:#0f1825;--s2:#162030;--s3:#1d2a3e;
+  --bd:#1e2d42;--tx:#dde4f0;--tx2:#6a7d99;--tx3:#4a5a70;
+  --blue:#4fc3f7;--green:#43e08c;--purple:#a78bfa;
+  --orange:#fbbf24;--red:#f87171;--teal:#2dd4bf;
+  --x:#1d9bf0;--ig:#e1306c;--suno:#1db954;--note:#41c9b4;
+  --notion:#9b8afb;
+  --r:12px;--rs:8px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:-apple-system,'Hiragino Sans',sans-serif;background:var(--bg);color:var(--tx);display:flex;flex-direction:column}
+.screen{display:none;flex:1;overflow:hidden;flex-direction:column}
+.screen.active{display:flex}
+.scroll{flex:1;overflow-y:auto;padding:12px 12px 90px;-webkit-overflow-scrolling:touch}
+.tb{background:linear-gradient(135deg,var(--s1),var(--s2));border-bottom:1px solid var(--bd);padding:12px 14px 10px;flex-shrink:0}
+.tb-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.tb-logo{font-size:14px;font-weight:800;color:var(--blue)}
+.tb-sub{font-size:9px;color:var(--tx2);margin-top:1px}
+.tb-badge{background:#1e3a5f;color:var(--blue);font-size:9px;font-weight:700;padding:3px 10px;border-radius:20px;border:1px solid #2a4a70}
+.ptabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.ptabs::-webkit-scrollbar{display:none}
+.ptab{flex-shrink:0;padding:6px 13px;border-radius:20px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid var(--bd);background:var(--s3);color:var(--tx2);transition:all .2s}
+.ptab.active{color:#fff;border-color:currentColor}
+.ptab[data-p="x"].active{background:#0f2540;color:var(--x);border-color:var(--x)}
+.ptab[data-p="ig"].active{background:#2a0f1e;color:var(--ig);border-color:var(--ig)}
+.ptab[data-p="suno"].active{background:#0f2a18;color:var(--suno);border-color:var(--suno)}
+.ptab[data-p="note"].active{background:#0f2a28;color:var(--note);border-color:var(--note)}
+.card{background:var(--s1);border:1px solid var(--bd);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.card-hd{font-size:10px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.8px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.ti{width:100%;background:var(--s2);border:1.5px solid var(--bd);border-radius:var(--rs);color:var(--tx);font-size:15px;padding:12px 14px;font-family:inherit;outline:none;transition:border .2s}
+.ti:focus{border-color:var(--blue)}
+.ti::placeholder{color:var(--tx3)}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{background:var(--s2);border:1px solid var(--bd);color:var(--tx2);font-size:10px;padding:4px 10px;border-radius:20px;cursor:pointer;transition:all .15s}
+.chip:active{background:var(--s3);color:var(--blue);border-color:var(--blue)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tbtn{background:var(--s2);border:1.5px solid var(--bd);border-radius:var(--rs);padding:9px 10px;font-size:11px;color:var(--tx2);cursor:pointer;transition:all .2s;text-align:left;font-family:inherit;line-height:1.3}
+.bigbtn{width:100%;padding:15px;border-radius:var(--rs);border:none;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .2s}
+.bigbtn:active{opacity:.8}
+.arow{display:flex;gap:6px;margin-top:8px}
+.abtn{flex:1;padding:11px 6px;border-radius:var(--rs);border:none;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .2s}
+.abtn:active{opacity:.8}
+.abtn-copy{background:var(--s3);color:var(--tx);border:1px solid var(--bd)}
+.abtn-copy.ok{background:var(--green);color:#000;border-color:var(--green)}
+.abtn-notion{background:#1a1428;color:var(--notion);border:1px solid #3a2a60}
+.abtn-reset{background:var(--s3);color:var(--tx2);border:1px solid var(--bd)}
+.fbox{background:#0a2010;border:1px solid #1a4020;border-radius:var(--rs);padding:10px 12px;margin-bottom:8px}
+.fhd{font-size:10px;font-weight:700;color:var(--green);margin-bottom:4px}
+.fbody{font-size:11px;color:#7ec89a;line-height:1.6}
+.si{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rs);padding:11px 12px;margin-bottom:8px}
+.si-hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.si-l{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.si-ptag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px}
+.si-theme{font-size:12px;font-weight:700}
+.si-date{font-size:10px;color:var(--tx2);white-space:nowrap}
+.si-type{font-size:10px;color:var(--tx3);margin-bottom:6px}
+.si-prev{font-size:11px;color:var(--tx2);line-height:1.4;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin-bottom:8px}
+.si-acts{display:flex;gap:5px;flex-wrap:wrap}
+.sibtn{font-size:10px;padding:5px 12px;border-radius:20px;border:1px solid var(--bd);background:var(--s1);color:var(--tx2);cursor:pointer;font-family:inherit}
+.sibtn-copy{color:var(--blue);border-color:var(--blue)}
+.sibtn-notion{color:var(--notion);border-color:var(--notion)}
+.sibtn-del{color:var(--red);border-color:var(--red)}
+.ci{display:flex;align-items:flex-start;gap:9px;padding:8px;border-radius:var(--rs);margin-bottom:3px;cursor:pointer}
+.ci:active{background:var(--s2)}
+.ci.done{opacity:.4}
+.cb{width:20px;height:20px;min-width:20px;border-radius:5px;border:2px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:12px;transition:all .2s;margin-top:1px}
+.ci.done .cb{background:var(--green);border-color:var(--green);color:#000}
+.ci-t{font-size:12px;line-height:1.5}
+.ci.done .ci-t{text-decoration:line-through;color:var(--tx3)}
+.ci-n{font-size:10px;color:var(--tx3);margin-top:1px;line-height:1.4}
+.prog-l{display:flex;justify-content:space-between;font-size:10px;color:var(--tx2);margin-bottom:4px}
+.prog-bg{background:var(--s3);border-radius:4px;height:6px;overflow:hidden}
+.prog-f{height:100%;border-radius:4px;transition:width .4s ease}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--bd);display:flex;padding:6px 0 20px;z-index:100}
+.bni{flex:1;text-align:center;cursor:pointer;padding:4px 0}
+.bni:active{opacity:.7}
+.bni-icon{font-size:20px;line-height:1}
+.bni-lbl{font-size:9px;color:var(--tx2);margin-top:1px}
+.bni.active .bni-lbl{color:var(--blue)}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--s3);color:var(--tx);padding:9px 18px;border-radius:20px;font-size:11px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:999;border:1px solid var(--bd);max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+.empty{text-align:center;padding:40px 16px;color:var(--tx2);font-size:12px}
+.empty .em{font-size:36px;margin-bottom:10px}
+.api-step{background:var(--s2);border-left:3px solid var(--notion);border-radius:0 var(--rs) var(--rs) 0;padding:10px 12px;margin-bottom:8px}
+.api-step-hd{font-size:11px;font-weight:700;color:var(--notion);margin-bottom:4px}
+.api-step-body{font-size:11px;color:var(--tx2);line-height:1.6}
+</style>
+</head>
+<body>
+
+<div class="screen active" id="sc-gen">
+  <div class="tb">
+    <div class="tb-row">
+      <div><div class="tb-logo">🎵 KOH 投稿アシスタント</div><div class="tb-sub">Claude Pro × Notion 連携 Ver.3</div></div>
+      <div class="tb-badge">✨ AI連携</div>
+    </div>
+    <div class="ptabs" id="ptabs">
+      <div class="ptab active" data-p="x" onclick="setP('x')">𝕏 X</div>
+      <div class="ptab" data-p="ig" onclick="setP('ig')">📸 Instagram</div>
+      <div class="ptab" data-p="suno" onclick="setP('suno')">🎵 Suno</div>
+      <div class="ptab" data-p="note" onclick="setP('note')">📝 note</div>
+    </div>
+  </div>
+  <div class="scroll" id="gen-body"></div>
+</div>
+
+<div class="screen" id="sc-flow">
+  <div class="tb">
+    <div class="tb-row"><div class="tb-logo">✅ 投稿フロー</div><div class="tb-badge">チェックリスト</div></div>
+    <div class="ptabs">
+      <div class="ptab active" data-fp="x" onclick="setFP('x',this)">𝕏 X</div>
+      <div class="ptab" data-fp="ig" onclick="setFP('ig',this)">📸 IG</div>
+      <div class="ptab" data-fp="suno" onclick="setFP('suno',this)">🎵 Suno</div>
+      <div class="ptab" data-fp="note" onclick="setFP('note',this)">📝 note</div>
+    </div>
+  </div>
+  <div class="scroll" id="flow-body"></div>
+</div>
+
+<div class="screen" id="sc-saved">
+  <div class="tb">
+    <div class="tb-row">
+      <div class="tb-logo">📁 保存済み記事</div>
+      <button onclick="clearAll()" style="font-size:10px;color:var(--red);background:none;border:1px solid var(--red);border-radius:20px;padding:3px 10px;cursor:pointer;font-family:inherit">全削除</button>
+    </div>
+  </div>
+  <div class="scroll" id="saved-body"></div>
+</div>
+
+<div class="screen" id="sc-notion">
+  <div class="tb">
+    <div class="tb-row"><div class="tb-logo">📒 Notion設定ガイド</div><div class="tb-badge">初回のみ</div></div>
+  </div>
+  <div class="scroll" id="notion-body"></div>
+</div>
+
+<div class="bnav">
+  <div class="bni active" onclick="go('gen')"><div class="bni-icon">✨</div><div class="bni-lbl">生成</div></div>
+  <div class="bni" onclick="go('flow')"><div class="bni-icon">✅</div><div class="bni-lbl">フロー</div></div>
+  <div class="bni" onclick="go('saved')"><div class="bni-icon">📁</div><div class="bni-lbl">保存済み</div></div>
+  <div class="bni" onclick="go('notion')"><div class="bni-icon">📒</div><div class="bni-lbl">Notion設定</div></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DB_KEY='koh_v3_saved';
+function loadSaved(){try{return JSON.parse(localStorage.getItem(DB_KEY)||'[]')}catch(e){return[]}}
+function saveToDB(items){try{localStorage.setItem(DB_KEY,JSON.stringify(items))}catch(e){}}
+
+const S={p:'x',theme:'',types:{},checks:{},fp:'x',saved:loadSaved()};
+
+const PC={
+  x:{name:'X（Twitter）',c:'var(--x)',bg:'#0f2540',tag:'X',icon:'𝕏'},
+  ig:{name:'Instagram',c:'var(--ig)',bg:'#2a0f1e',tag:'IG',icon:'📸'},
+  suno:{name:'Suno',c:'var(--suno)',bg:'#0f2a18',tag:'Suno',icon:'🎵'},
+  note:{name:'note',c:'var(--note)',bg:'#0f2a28',tag:'note',icon:'📝'},
+};
+
+const TYPES={
+  x:['①豆知識型（最推奨）','②質問・投票型','③共感型','④数字型','⑤バズ型','⑥動画告知型'],
+  ig:['A：リール','B：ストーリーズ（クイズ）','C：ストーリーズ（制作裏話）','D：画像カード'],
+  suno:['楽曲ページ設定','X向けシェア文','YouTube概要欄追記','note埋め込み案内'],
+  note:['標準解説記事','応用・実践編','院内研修活用提案','シリーズまとめ'],
+};
+
+const FACTS={
+  'クリニカルパス':'✅ 患者の治療計画を標準化した医療管理ツール（Clinical Pathway）。\n入院〜退院のスケジュール・処置・観察を一覧化。バリアンス（逸脱）を記録して質改善に活用。1990年代から日本で普及。',
+  'DPC':'✅ 2003年導入の急性期入院医療の診療報酬算定方式。令和4年現在、全国約1,800病院が対象。\n病名と処置の組み合わせで1日あたりの基本料金を設定し、効率的な医療提供を促す制度。',
+  'QI':'✅ Quality Indicator。医療の質を数値で評価する指標群。厚生労働省が推進。\n死亡率・感染率・平均在院日数等で質改善に活用。DPC参加病院での活用が拡大中。',
+  'TQM':'✅ Total Quality Management。全部門・全スタッフ参加の質管理手法。\n日本病院機能評価と連動して普及。PDCAサイクルを全部門で回し継続的な質改善を目指す。',
+  'インフォームドコンセント':'✅ 医師の説明義務と患者の同意権を定めた医療倫理の基本原則。1997年医療法改正で義務化。\n患者が十分な情報を得たうえで自らの意思で治療に同意する権利を保障する概念。',
+  'NST':'✅ Nutrition Support Team。多職種チームで患者の栄養管理を行う。\n医師・看護師・管理栄養士・薬剤師・臨床検査技師等で構成。低栄養の早期発見・介入で合併症・在院日数改善に貢献。',
+  'チーム医療':'✅ 多職種が連携して患者中心のケアを提供する概念。厚生労働省が2010年に推進報告書を発表。\n各職種の専門性を最大限に発揮し、質の高い医療を効率的に提供することが目的。',
+  '医療安全':'✅ 医療事故・ヒヤリハット防止のための組織的取り組み。医療法で安全管理体制の整備が義務化（2007年）。\nヒヤリハット報告→原因分析→改善策実施のサイクルが核心。',
+};
+
+function makePrompt(p,theme,type){
+  const fact=FACTS[theme]?`\n\n【ファクトチェック参考情報】\n${FACTS[theme]}\n（上記を参考に正確な情報で生成してください）`:'';
+  const base=`あなたはKOH.music0717チャンネルの投稿記事作成専門AIです。
+コンセプト：「難しい医療制度を、覚えられる音楽へ」
+YouTube：https://youtube.com/@koh.music0717
+X：@KOH_music0717 / Instagram：@koh.music0717
+
+プラットフォーム：${PC[p].name}
+テーマ（医療用語）：${theme}
+投稿タイプ：${type}${fact}
+
+以下の条件でコピペしてすぐ使える完成形の投稿文を生成してください：
+・医療従事者（看護師・医師・医療事務・コメディカル）向け
+・「音楽で覚える」チャンネルの特徴を活かす
+・ファクトチェック済みの正確な情報を使う
+・絵文字・ハッシュタグを含めた完成形で生成する\n\n`;
+
+  const tmpl={
+    x:{
+      '①豆知識型（最推奨）':base+`💡 今日の医療用語\n\n「${theme}」とは？\n\n✅ [基本定義を正確に1行で]\n✅ [現場での使われ方を具体的に]\n✅ [なぜ重要か・医療の質との関係]\n\nこれを音楽で覚えると通勤中に自然と頭に入ります🎵\n▶ YouTube → https://youtube.com/@koh.music0717\n\n#${theme} #医療用語 #医療従事者 #看護師 #医療事務`,
+      '②質問・投票型':base+`医療従事者に質問です🙋\n\n「${theme}」\n研修で習ったとき、どうでしたか？\n\nA：すぐ理解できた\nB：何度聞いてもわからなかった\nC：今でもうまく説明できない\n\n「歌で覚える」と驚くほど定着します🎵\n▶ https://youtube.com/@koh.music0717\n\n#医療従事者あるある #${theme} #医療用語`,
+      '③共感型':base+`「${theme}って何ですか？」後輩に聞かれて、うまく答えられなかったことはありませんか？\n\n[${theme}に関する医療従事者の「あるある」な悩みを1〜2行で]\n\n音楽で覚えると自分の言葉で説明できるようになります🎵\n▶ https://youtube.com/@koh.music0717\n\n#医療従事者あるある #${theme} #看護師 #医療用語`,
+      '④数字型':base+`【数字で見る${theme}】\n\n✦ [${theme}に関連する正確な統計・数字①]\n✦ [${theme}に関連する正確な統計・数字②]\n✦ [知ることで何が変わるかを数字で]\n\n音楽で覚えると通勤中に頭に入ります🎵\n▶ https://youtube.com/@koh.music0717\n\n#${theme} #医療用語 #医療従事者 #病院経営`,
+      '⑤バズ型':base+`知っておくと院内で一目置かれる\n${theme}の3つのポイント\n\n1. [意外な事実・よくある誤解を訂正]\n2. [現場での実践的な活かし方]\n3. [知らないと困ること]\n\n全部を歌で覚える動画を公開中🎵\n▶ https://youtube.com/@koh.music0717\n\n#${theme} #医療用語 #保存推奨 #医療従事者 #院内研修`,
+      '⑥動画告知型':base+`🎵 新しい動画を公開しました！\n\n【${theme}とは？】${theme}を歌で60秒で覚える\n\n[覚えにくさへの共感フレーズを1行]\n音楽で聴けば自然と頭に入ります🏥\n\n▼ YouTube → https://youtube.com/@koh.music0717\n▼ Suno（楽曲のみ）→（Sunoリンクをここに貼る）\n\n#${theme} #医療用語 #医療従事者 #Suno #AI音楽`,
+    },
+    ig:{
+      'A：リール':base+`🎵 ${theme}を60秒で覚えよう\n\n[${theme}を知らないと困る状況を1〜2行で共感を引く形で]\n\nYouTubeでフル版を公開中📱\n▷ プロフィールのリンクからどうぞ👆\n\n#${theme} #医療用語 #医療従事者 #看護師 #医師 #医療事務\n#AImusic #Suno #医療系YouTuber #音楽で覚える\n#MedicalCareLearningMusic #医療 #病院 #院内研修 #AI音楽`,
+      'B：ストーリーズ（クイズ）':base+`【ストーリーズクイズ設定内容】\n質問文：「${theme}とは何のことですか？」\n選択肢A：[正解の簡潔な説明]\n選択肢B：[ダミーの説明]\n\n【DM返信テンプレート】\n「正解は[A]です🏥\n${theme}は[正確な説明2〜3行]\n詳しい解説動画を公開しています▶️\nhttps://youtube.com/@koh.music0717」`,
+      'C：ストーリーズ（制作裏話）':base+`【ストーリーズ投稿テキスト】\n「今月の動画制作中です🎬\nテーマ：${theme}\n[${theme}を音楽でどう表現するかの工夫を1行]\nFirefly→Kling AI→Premiere Proで制作中📱\nもうすぐ完成！お楽しみに🎵」\n\n【アンケートスタンプ】\n「${theme}、知ってる？」知ってる / 知らない`,
+      'D：画像カード':base+`「${theme}」って説明できますか？\n\n${theme}とは…\n・[ポイント1：最もシンプルな正確な定義]\n・[ポイント2：現場での使われ方]\n・[ポイント3：重要な理由]\n\n音楽で覚える動画を作りました🎵\nプロフィールのリンクからYouTubeへ👆\n\n#${theme} #医療用語 #医療従事者 #看護師 #医師 #医療事務\n#院内研修 #AImusic #Suno #音楽で覚える\n#医療 #病院 #AI音楽 #MedicalCareLearningMusic`,
+    },
+    suno:{
+      '楽曲ページ設定':base+`【Suno曲名（コピペ用）】\n「${theme}〜[一言サブタイトル]〜」\n\n【Suno説明文（コピペ用）】\n「${theme}を音楽で覚えるシリーズ\n【この曲で学べること】\n・${theme}の基本的な定義\n・[現場での使われ方1行]\n・[なぜ重要か1行]\n\n【対象者】医師・看護師・コメディカル・医療事務\n▶ アニメーション動画はYouTubeで公開中\nhttps://youtube.com/@koh.music0717\nMedicalCareLearningMusic / KOH.music0717」`,
+      'X向けシェア文':base+`🎵 【${theme}を音楽で覚える】新曲を公開しました\n\n[${theme}の覚えにくさへの共感を1行]\n音楽で聴くと驚くほど定着します🏥\n\n▼ Sunoで楽曲試聴→（Sunoリンクをここに貼る）\n▼ アニメーション動画（YouTube・60秒）\n→ https://youtube.com/@koh.music0717\n\n#${theme} #医療用語 #Suno #AI音楽 #医療従事者`,
+      'YouTube概要欄追記':base+`▼ 楽曲だけ聴きたい方はこちら（Suno）\n→（SunoのシェアリンクURLをここに貼る）\n▼ ${theme}の解説記事（note）\n→（noteの記事リンクURLをここに貼る）\n▼ X（Twitter）で豆知識も発信中\n→ @KOH_music0717`,
+      'note埋め込み案内':base+`■ 音楽で聴いてみてください（Suno）\n（SunoのシェアリンクURLをここに貼る）\n↑ noteでは上記リンクを貼るとプレイヤーが自動表示されます。\n[${theme}を通勤中に聴く効果を1行で]\n作曲はSuno AI、歌詞はKOH.music0717が制作しました。`,
+    },
+    note:{
+      '標準解説記事':base+`【タイトル（コピペ用）】\n「${theme}とは？音楽で60秒で覚える方法【医療従事者向け】」\n\n【本文（コピペ用）】\n「${theme}」、あなたは説明できますか？\n医療現場で日常的に使われるこの言葉。いざ説明しようとすると言葉に詰まる…そんな経験はありませんか？\nこの記事では、${theme}を音楽で楽しく覚える方法をご紹介します。\n\n■ ${theme}とは？（3点でわかる）\n[3点を正確かつシンプルに初めての人向けに生成]\n\n■ 音楽で聴いてみてください（Suno）\n（SunoのシェアリンクURLをここに貼る）\n↑ この曲を通勤中に聴くだけで自然と頭に入ります。\n\n■ アニメーション動画で詳しく（YouTube）\n（YouTubeのURLをここに貼る）\n↑ 歌詞テロップ付きで視覚的にも覚えられます。\n\n■ このチャンネルについて\nKOH.music0717は「難しい医療制度を、覚えられる音楽へ」をコンセプトに発信しています。\n▷ YouTube：https://youtube.com/@koh.music0717\n▷ X：@KOH_music0717 ▷ Instagram：@koh.music0717\n\n【ハッシュタグ（コピペ用）】\n#${theme} #医療用語 #医療従事者 #看護師 #院内研修 #AI音楽 #Suno`,
+      '応用・実践編':base+`タイトル：「${theme}の応用〜現場で使える実践知識を歌で理解する〜」\n\n本文：「${theme}」の基礎は学んだ。でも、現場で使いこなせていますか？\n\n■ ${theme}の応用ポイント（3点）\n[現場で実際によくある課題・改善アクションを正確に生成]\n\n■ 音楽で聴く（Suno）→（URL）\n■ アニメーション動画（YouTube）→（URL）\n▷ YouTube：https://youtube.com/@koh.music0717\n\n#${theme} #医療用語 #院内研修 #医療安全 #Suno`,
+      '院内研修活用提案':base+`タイトル：「院内研修に${theme}のAI音楽教材を活用する方法」\n\n本文：院内研修、いつも同じスライドで眠くなっていませんか？\n\n■ AI音楽教材を研修に使う3つのメリット\n[具体的な効果・研修での使い方を詳しく生成]\n\n■ ${theme}の楽曲（Suno）→（URL）\n■ アニメーション動画（YouTube）→（URL）\n▷ YouTube：https://youtube.com/@koh.music0717\n\n#${theme} #院内研修 #医療教育 #AI音楽 #Suno`,
+      'シリーズまとめ':base+`タイトル：「医療用語まとめ：${theme}シリーズ全記事一覧【音楽で覚える】」\n\n本文：KOH.music0717の${theme}シリーズをまとめました。\n■ 記事一覧・楽曲リスト・YouTube動画\n[読者が全体像を把握できるまとめ形式で生成]\n\n#${theme} #医療用語 #まとめ #保存版 #Suno`,
+    },
+  };
+  return(tmpl[p]&&tmpl[p][type])||base+`${type}の形式で${theme}に関する投稿文を生成してください。`;
+}
+
+const FLOW={
+  x:[
+    {t:'テーマを「生成」タブで入力する',n:'用語チップをタップするか直接入力'},
+    {t:'投稿タイプを選ぶ',n:'豆知識型を基本。週で使い分ける'},
+    {t:'「Claudeプロンプトをコピー」を押す',n:'ワンタップでプロンプトをコピー'},
+    {t:'Claude.ai（Pro）を開く',n:'KOH専用Projectに貼り付けて送信'},
+    {t:'生成された記事を確認・微調整する',n:'（ポイント）部分に具体的な内容を補記'},
+    {t:'記事をコピーして生成タブに貼り付ける',n:'「貼り付け欄」に記事内容を貼る'},
+    {t:'「アプリに保存」を押す',n:'このアプリ内のlocalStorageに永続保存される'},
+    {t:'「Notion用コピー」を押す',n:'Notion用フォーマットでコピーされる'},
+    {t:'Notionアプリを開いて貼り付け・保存',n:'KOH投稿記事管理DBに保存'},
+    {t:'Xアプリで投稿する',n:'最適時間：平日12〜13時・21〜22時'},
+    {t:'投稿後30分：いいね・返信活動',n:'#医療従事者で検索して関連投稿5件にいいね'},
+  ],
+  ig:[
+    {t:'テーマと投稿タイプを入力・選択する',n:'リール/ストーリーズ/画像カードを選ぶ'},
+    {t:'「Claudeプロンプトをコピー」を押す',n:'ワンタップでコピー'},
+    {t:'Claude.aiでキャプションを生成する',n:'プロンプトを貼り付けて送信'},
+    {t:'YouTube動画をスマホに保存する',n:'リールの場合：カメラロールに保存'},
+    {t:'記事を貼り付け欄にペーストする',n:'生成されたキャプションをペースト'},
+    {t:'「アプリに保存」を押す',n:'このアプリ内に永久保存'},
+    {t:'「Notion用コピー」を押す',n:'Notion貼り付け用にコピー'},
+    {t:'Notionに貼り付けて保存する',n:'プロパティを設定して完了'},
+    {t:'Instagramアプリでリール/ストーリーズを投稿する',n:'動画公開翌日が最適タイミング'},
+    {t:'ストーリーズにリンクスタンプを追加する',n:'YouTubeへの唯一のクリックリンク'},
+  ],
+  suno:[
+    {t:'テーマと用途を入力・選択する',n:'楽曲ページ/X告知/YouTube概要欄/note埋め込み'},
+    {t:'「Claudeプロンプトをコピー」を押す',n:'ワンタップでコピー'},
+    {t:'Claudeで曲名・説明文・シェア文を生成する',n:'プロンプトを貼り付けて送信'},
+    {t:'Sunoで楽曲のシェアリンクを取得する',n:'曲の「・・・」→Share→URLをコピー'},
+    {t:'Sunoの曲名・説明文を設定する',n:'生成内容をSunoに貼り付けて保存'},
+    {t:'記事を貼り付け欄にペーストする',n:'生成されたシェア文をペースト'},
+    {t:'「アプリに保存」＋「Notion用コピー」を押す',n:'保存＋Notionへのコピーを実行'},
+    {t:'Notionに貼り付けて保存する',n:'プロパティを設定して完了'},
+    {t:'各SNSにシェア文を投稿する',n:'X：YouTubeリンク＋Sunoリンクを同時投稿'},
+    {t:'YouTube概要欄にSunoリンクを追記する',n:'YouTube Studio→動画編集→概要欄'},
+  ],
+  note:[
+    {t:'テーマと記事タイプを入力・選択する',n:'標準/応用/院内研修/まとめから選ぶ'},
+    {t:'「Claudeプロンプトをコピー」を押す',n:'ワンタップでコピー'},
+    {t:'KOH note専用Claude Projectで記事を生成する',n:'プロンプトを貼り付けて送信→完全な記事が生成される'},
+    {t:'ファクトチェック内容を確認する',n:'医療情報の正確性をClaudeに確認してもらう'},
+    {t:'SunoリンクとYouTubeリンクを用意する',n:'各リンクをコピーして手元に準備'},
+    {t:'記事を貼り付け欄にペーストする',n:'生成された記事全体をペースト'},
+    {t:'「アプリに保存」＋「Notion用コピー」を押す',n:'保存＋Notionへのコピーを実行'},
+    {t:'Notionに貼り付けて保存する',n:'プロパティを設定して完了'},
+    {t:'noteアプリで記事を作成・投稿する',n:'タイトル→本文→Sunoリンク→YouTubeリンク→タグ→公開'},
+    {t:'X・Instagramで記事を告知する',n:'X：記事URL投稿／Instagram：ストーリーズのリンクスタンプ'},
+  ],
+};
+
+function renderGen(){
+  const p=S.p,pc=PC[p],types=TYPES[p],selT=S.types[p]||types[0],fact=FACTS[S.theme];
+  document.getElementById('gen-body').innerHTML=`
+    <div class="card">
+      <div class="card-hd"><div class="dot" style="background:${pc.c}"></div>① テーマを入力する</div>
+      <input class="ti" id="ti" placeholder="例：クリニカルパス、DPC、QI…" value="${S.theme}" oninput="S.theme=this.value">
+      <div class="chips">${['クリニカルパス','DPC','QI','TQM','インフォームドコンセント','NST','チーム医療','医療安全'].map(e=>`<div class="chip" onclick="pickT('${e}')">${e}</div>`).join('')}</div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div class="dot" style="background:${pc.c}"></div>② 投稿タイプを選ぶ</div>
+      <div class="tgrid">${types.map(t=>`<button class="tbtn" style="${t===selT?`color:${pc.c};border-color:${pc.c};background:${pc.bg};font-weight:700`:''}" onclick="pickType('${p}','${t}',this)">${t}</button>`).join('')}</div>
+    </div>
+    <div class="card" style="background:#0a120a;border-color:#1a301a">
+      <div class="card-hd"><div class="dot" style="background:var(--green)"></div>③ Claude AIで記事を生成する</div>
+      <div style="background:#0f2010;border:1px solid #1a3a1a;border-radius:var(--rs);padding:10px 12px;margin-bottom:10px;font-size:11px;color:#7ac87a;line-height:1.7">
+        <div style="font-weight:700;color:var(--green);margin-bottom:4px">📋 Claude連携の手順</div>
+        1. 下の「Claudeプロンプトをコピー」を押す<br>
+        2. Claude.ai（Proプラン）またはKOH専用Projectを開く<br>
+        3. プロンプトを貼り付けて送信する<br>
+        4. 生成された記事を④の欄にコピーして貼り付ける
+      </div>
+      <button class="bigbtn" id="cp-btn" style="background:linear-gradient(135deg,#1a3020,#0f2a18);color:var(--green);border:1px solid #2a5030" onclick="copyPrompt()">📋 Claudeプロンプトをコピー</button>
+    </div>
+    ${fact?`<div class="fbox"><div class="fhd">🔍 ファクトチェック参照（${S.theme}）</div><div class="fbody">${fact}</div></div>`:''}
+    <div class="card">
+      <div class="card-hd"><div class="dot" style="background:${pc.c}"></div>④ 生成された記事を貼り付ける</div>
+      <textarea class="ti" id="paste-area" rows="6" placeholder="Claudeが生成した記事をここに貼り付けてください…" style="resize:none;line-height:1.6;font-size:13px">${S.pasted||''}</textarea>
+      <div class="arow" style="margin-top:8px">
+        <button class="abtn abtn-copy" id="copy-out" onclick="copyOut()">📋 コピー</button>
+        <button class="abtn" onclick="saveItem()" style="background:#1a2a3a;color:var(--blue);border:1px solid var(--blue)">💾 アプリに保存</button>
+        <button class="abtn abtn-reset" onclick="resetPaste()">🔄 リセット</button>
+      </div>
+      <button class="abtn abtn-notion" onclick="copyForNotion()" style="width:100%;margin-top:6px;padding:11px">📒 Notion用コピー（貼り付け後にNotionアプリに貼る）</button>
+    </div>`;
+}
+
+function renderFlow(){
+  const p=S.fp,pc=PC[p],items=FLOW[p];
+  if(!S.checks[p])S.checks[p]=new Array(items.length).fill(false);
+  const done=S.checks[p].filter(Boolean).length,pct=Math.round(done/items.length*100);
+  document.getElementById('flow-body').innerHTML=`
+    <div class="card">
+      <div class="card-hd"><div class="dot" style="background:${pc.c}"></div>${pc.icon} ${pc.name} 投稿フロー</div>
+      <div style="margin-bottom:8px">
+        <div class="prog-l"><span>進捗</span><span style="color:${pc.c};font-weight:700">${done}/${items.length}（${pct}%）</span></div>
+        <div class="prog-bg"><div class="prog-f" style="width:${pct}%;background:${pc.c}"></div></div>
+      </div>
+      ${items.map((item,i)=>`
+        <div class="ci ${S.checks[p][i]?'done':''}" onclick="toggleCk('${p}',${i})">
+          <div class="cb">${S.checks[p][i]?'✓':''}</div>
+          <div><div class="ci-t">STEP${i+1}. ${item.t}</div><div class="ci-n">${item.n}</div></div>
+        </div>`).join('')}
+      <button onclick="resetFlow('${p}')" style="width:100%;margin-top:10px;padding:8px;background:var(--s2);color:var(--tx2);border:1px solid var(--bd);border-radius:var(--rs);font-size:11px;cursor:pointer;font-family:inherit">🔄 フローをリセット</button>
+    </div>`;
+}
+
+function renderSaved(){
+  const items=S.saved,el=document.getElementById('saved-body');
+  if(!items.length){el.innerHTML=`<div class="empty"><div class="em">📁</div><div style="font-weight:700;margin-bottom:4px">保存済み記事なし</div><div>「アプリに保存」を押すとここに記録が残ります<br><small style="color:var(--tx3)">※このファイルを同じブラウザで開けば保存済みが表示されます</small></div></div>`;return;}
+  el.innerHTML=`<div style="font-size:11px;color:var(--tx2);margin-bottom:10px">${items.length}件 ／ このデバイスに永続保存中</div>${items.map((item,i)=>`
+    <div class="si">
+      <div class="si-hd">
+        <div class="si-l"><span class="si-ptag" style="background:${PC[item.p]?.bg||'#1a2030'};color:${PC[item.p]?.c||'var(--blue)'}">${PC[item.p]?.tag||item.p}</span><span class="si-theme">${item.theme||'無題'}</span></div>
+        <span class="si-date">${item.date}</span>
+      </div>
+      <div class="si-type">${item.type||''}</div>
+      <div class="si-prev">${(item.content||'').substring(0,100)}…</div>
+      <div class="si-acts">
+        <button class="sibtn sibtn-copy" onclick="copySI(${i})">📋 コピー</button>
+        <button class="sibtn sibtn-notion" onclick="copyNotionSI(${i})">📒 Notion用コピー</button>
+        <button class="sibtn sibtn-del" onclick="delSI(${i})">🗑</button>
+      </div>
+    </div>`).join('')}`;
+}
+
+function renderNotionGuide(){
+  document.getElementById('notion-body').innerHTML=`
+    <div class="card">
+      <div class="card-hd"><div class="dot" style="background:var(--notion)"></div>Notion DBの作成（初回のみ）</div>
+      ${[
+        {hd:'① Notionアプリを開く',body:'iPhone版Notionアプリを起動する'},
+        {hd:'② 新しいページを作成する',body:'「＋」→「テーブル」を選択して新しいデータベースを作成する'},
+        {hd:'③ タイトルを設定する',body:'「📁 KOH投稿記事管理」というタイトルにする'},
+        {hd:'④ プロパティを追加する',body:'以下を追加する：<br>• プラットフォーム（セレクト：X / Instagram / Suno / note）<br>• テーマ（テキスト）<br>• タイプ（テキスト）<br>• ステータス（セレクト：下書き / 投稿済み / 保留）<br>• 投稿日（日付）'},
+        {hd:'⑤ このアプリから保存する',body:'「Notion用コピー」ボタンを押す<br>→ Notionアプリを開いてDBに新規行を追加<br>→ タイトル欄に貼り付け → プロパティを設定して完了'},
+      ].map(s=>`<div class="api-step"><div class="api-step-hd">${s.hd}</div><div class="api-step-body">${s.body}</div></div>`).join('')}
+    </div>
+    <div class="card" style="background:#100f1e;border-color:#2a1f50">
+      <div class="card-hd"><div class="dot" style="background:var(--notion)"></div>Claude Project設定（記事品質向上）</div>
+      ${[
+        {hd:'Step 1: Claude.aiでProjectを作成',body:'claude.ai → 「Projects」→「新しいプロジェクト」<br>名前：「KOH.music0717 投稿記事生成」'},
+        {hd:'Step 2: Project指示を設定',body:'「プロジェクト指示」欄に以下を貼り付ける：<br>「あなたはKOH.music0717の投稿記事作成専門AIです。コンセプト：難しい医療制度を、覚えられる音楽へ。YouTube：https://youtube.com/@koh.music0717。テーマを伝えると医療情報をファクトチェックしたうえで、プラットフォームと投稿タイプに合った完成形の記事をコピペ可能な形で生成してください。」'},
+        {hd:'Step 3: 別冊4冊を読み込ませる',body:'4つの別冊（X/Instagram/Suno/noteテンプレート集）を<br>Projectのファイルとしてアップロードする<br>→ 以後「テーマ：〇〇、タイプ：①豆知識型」と送るだけで<br>　　自動的に最適な記事が生成される'},
+      ].map(s=>`<div class="api-step"><div class="api-step-hd">${s.hd}</div><div class="api-step-body">${s.body}</div></div>`).join('')}
+    </div>`;
+}
+
+function setP(p){S.p=p;document.querySelectorAll('#ptabs .ptab').forEach(t=>t.classList.remove('active'));document.querySelector(`#ptabs .ptab[data-p="${p}"]`).classList.add('active');renderGen();}
+function pickT(t){S.theme=t;const el=document.getElementById('ti');if(el)el.value=t;const fb=FACTS[t];const fEl=document.querySelector('.fbox');if(fEl&&fb){fEl.querySelector('.fbody').textContent=fb;}else{renderGen();}}
+function pickType(p,t,btn){S.types[p]=t;document.querySelectorAll('.tbtn').forEach(b=>{b.style.color='';b.style.borderColor='';b.style.background='';b.style.fontWeight='';});const pc=PC[p];btn.style.color=pc.c;btn.style.borderColor=pc.c;btn.style.background=pc.bg;btn.style.fontWeight='700';}
+function copyPrompt(){
+  const theme=document.getElementById('ti')?.value?.trim()||S.theme;
+  if(!theme){toast('⚠️ テーマを先に入力してください');return;}
+  S.theme=theme;
+  const type=S.types[S.p]||TYPES[S.p][0];
+  const prompt=makePrompt(S.p,theme,type);
+  navigator.clipboard?.writeText(prompt).then(()=>{
+    const btn=document.getElementById('cp-btn');
+    if(btn)btn.textContent='✅ コピー済み！Claude.aiを開いて貼り付けてください';
+    toast('📋 Claudeプロンプトをコピーしました！\nClaude.aiに貼り付けて送信してください');
+    setTimeout(()=>{if(btn)btn.textContent='📋 Claudeプロンプトをコピー';},4000);
+  });
+}
+function copyOut(){
+  const el=document.getElementById('paste-area');
+  if(!el||!el.value.trim()){toast('⚠️ 記事を貼り付けてください');return;}
+  navigator.clipboard?.writeText(el.value).then(()=>{
+    const btn=document.getElementById('copy-out');
+    if(btn){btn.textContent='✅ コピー済み';btn.classList.add('ok');}
+    toast('📋 コピーしました');
+    setTimeout(()=>{if(btn){btn.textContent='📋 コピー';btn.classList.remove('ok');}},2500);
+  });
+}
+function saveItem(){
+  const el=document.getElementById('paste-area');
+  if(!el||!el.value.trim()){toast('⚠️ 記事を貼り付けてください');return;}
+  const item={id:Date.now(),p:S.p,theme:S.theme,type:S.types[S.p]||TYPES[S.p][0],content:el.value,date:new Date().toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})};
+  S.saved.unshift(item);saveToDB(S.saved);toast('💾 このアプリに保存しました！');
+}
+function copyForNotion(){
+  const el=document.getElementById('paste-area');
+  if(!el||!el.value.trim()){toast('⚠️ 記事を先に貼り付けてください');return;}
+  const type=S.types[S.p]||TYPES[S.p][0];
+  const text=`# ${S.theme} / ${PC[S.p]?.name} / ${new Date().toLocaleDateString('ja-JP',{month:'numeric',day:'numeric'})}\n\n種別：${type}\n\n---\n\n${el.value}`;
+  navigator.clipboard?.writeText(text).then(()=>toast('📒 Notion用にコピーしました！\nNotionアプリを開いて貼り付けてください'));
+}
+function resetPaste(){const el=document.getElementById('paste-area');if(el)el.value='';S.pasted='';toast('🔄 リセットしました');}
+function setFP(p,el){S.fp=p;document.querySelectorAll('[data-fp]').forEach(t=>t.classList.remove('active'));el.classList.add('active');renderFlow();}
+function toggleCk(p,i){S.checks[p][i]=!S.checks[p][i];renderFlow();}
+function resetFlow(p){S.checks[p]=new Array(FLOW[p].length).fill(false);renderFlow();}
+function copySI(i){const item=S.saved[i];if(!item)return;navigator.clipboard?.writeText(item.content).then(()=>toast('📋 コピーしました'));}
+function copyNotionSI(i){const item=S.saved[i];if(!item)return;const text=`# ${item.theme} / ${PC[item.p]?.name} / ${item.date}\n\n種別：${item.type}\n\n---\n\n${item.content}`;navigator.clipboard?.writeText(text).then(()=>toast('📒 Notion用にコピーしました！'));}
+function delSI(i){S.saved.splice(i,1);saveToDB(S.saved);renderSaved();toast('削除しました');}
+function clearAll(){S.saved=[];saveToDB([]);renderSaved();toast('全件削除しました');}
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.bni').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`sc-${name}`).classList.add('active');
+  const idx={gen:0,flow:1,saved:2,notion:3}[name];
+  document.querySelectorAll('.bni')[idx]?.classList.add('active');
+  if(name==='gen')renderGen();
+  if(name==='flow')renderFlow();
+  if(name==='saved')renderSaved();
+  if(name==='notion')renderNotionGuide();
+}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+S.types={x:TYPES.x[0],ig:TYPES.ig[0],suno:TYPES.suno[0],note:TYPES.note[0]};
+renderGen();
+</script>
+</body>
+</html>
